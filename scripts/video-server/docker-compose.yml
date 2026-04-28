@@ -1,0 +1,47 @@
+services:
+
+  # ─── Stream server — luôn chạy sẵn, phục vụ ESP32 ──────────────
+  video-server:
+    build: .
+    ports:
+      - "8888:8888"
+    volumes:
+      - ./movies:/app/movies
+      - video-cache:/app/cache
+    restart: unless-stopped
+
+  # ─── Converter — chạy 1 lần khi cần, tự tắt khi xong ──────────
+  # Dùng: docker compose run --rm converter
+  # Đặt file .mp4 vào movies/ trước, AVI output cũng ra movies/
+  converter:
+    image: alpine:3.20
+    profiles:
+      - convert
+    volumes:
+      - ./movies:/data
+    entrypoint: /bin/sh
+    command:
+      - -c
+      - |
+        apk add --no-cache ffmpeg -q
+        echo "=== MiniTV Converter ==="
+        count=0
+        for f in /data/*.mp4 /data/*.MP4 /data/*.mkv /data/*.mov; do
+          [ -f "$$f" ] || continue
+          out="/data/$$(basename "$$f" | sed 's/\.[^.]*$$/').avi"
+          if [ -f "$$out" ]; then
+            echo "SKIP (exists): $$out"
+            continue
+          fi
+          echo "Converting: $$(basename $$f) -> $$(basename $$out)"
+          ffmpeg -i "$$f" \
+            -vf "scale=240:240:force_original_aspect_ratio=decrease,pad=240:240:(ow-iw)/2:(oh-ih)/2" \
+            -r 15 -c:v mjpeg -q:v 5 \
+            -acodec pcm_u8 -ar 16000 -ac 1 \
+            -y "$$out" 2>&1 | tail -1
+          count=$$((count + 1))
+        done
+        echo "=== Done! Converted $$count file(s) ==="
+
+volumes:
+  video-cache:
