@@ -1,0 +1,15 @@
+{
+    "target": "esp32s3",
+    "builds": [
+        {
+            "name": "xiaozhi-ai-iot-vietnam-lcd-2.8",
+            "sdkconfig_append": [
+                "CONFIG_BOARD_TYPE_XIAOZHI_AI_IOT_VIETNAM_LCD_2_8=y",
+                "CONFIG_SD_CARD_MMC_INTERFACE=y",
+                "CONFIG_FATFS_LFN_HEAP=y",
+                "CONFIG_FATFS_API_ENCODING_UTF_8=y",
+                "CONFIG_FATFS_FS_LOCK=5"
+            ]
+        }
+    ]
+}
