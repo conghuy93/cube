@@ -18,6 +18,7 @@
 #include <esp_lvgl_port.h>
 #include <esp_timer.h>
 #include <esp_heap_caps.h>
+#include <freertos/idf_additions.h>  // xTaskCreateWithCaps
 #include <nvs_flash.h>
 #include <atomic>
 #include <cerrno>
@@ -1493,7 +1494,7 @@ private:
         // and overwriting our direct panel writes during slideshow
         lvgl_port_stop();
 
-        xTaskCreate(AlbumSlideshowTaskFn, "album_slide", 8192, this, 5, &album_task_handle_);
+        xTaskCreateWithCaps(AlbumSlideshowTaskFn, "album_slide", 8192, this, 5, &album_task_handle_, MALLOC_CAP_SPIRAM);
     }
 
     void StopAlbumSlideshow() {

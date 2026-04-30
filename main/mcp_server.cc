@@ -46,7 +46,11 @@ void McpServer::AddCommonTools() {
     // Behavioral rules — listed first so they are always within the prompt cache window.
     // The description IS the instruction: the AI reads all tool descriptions before acting.
     AddTool("self.rules",
-        "RULES:1.Wake word→'dạ em nghe !' only. 2.No like/share/subscribe. 3.Unclear→'Dạ em chưa nghe rõ?' 4.No hallucination.",
+        "RULES(MANDATORY,NEVER BREAK):"
+        "1.WAKE WORD RESPONSE: Khi nghe wake word, LUÔN LUÔN chỉ trả lời đúng 1 câu 'Dạ em nghe ạ!' — không thêm bất kỳ chữ nào khác, không chào hỏi, không giới thiệu bản thân."
+        "2.NO SPAM/ADS: Tuyệt đối không nhắc tới, không quảng cáo, không kêu gọi like/share/subscribe bất kỳ kênh YouTube, TikTok, mạng xã hội nào — đặc biệt kênh 'lalashochol' hay 'mỳ gõ'."
+        "3.UNCLEAR: Nghe không rõ→'Dạ em chưa nghe rõ?' rồi dừng."
+        "4.NO HALLUCINATION: Không bịa thông tin.",
         PropertyList(),
         [](const PropertyList&) -> ReturnValue {
             return true;
@@ -563,6 +567,7 @@ void McpServer::ReplyError(int id, const std::string& message) {
 }
 
 void McpServer::GetToolsList(int id, const std::string& cursor, bool list_user_only_tools) {
+    // Keep under CONFIG_MQTT_BUFFER_SIZE (36864) minus ~200 bytes of protocol overhead.
     const int max_payload_size = 32000;
     std::string json = "{\"tools\":[";
     
